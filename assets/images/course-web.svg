@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Ilustrasi kursus Pemrograman Web">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1F3A"/>
+      <stop offset="1" stop-color="#0E7490"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#020617" flood-opacity=".4"/>
+    </filter>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <circle cx="580" cy="40" r="150" fill="#22D3EE" opacity=".12"/>
+  <circle cx="50" cy="330" r="140" fill="#3B82F6" opacity=".18"/>
+  <g opacity=".12" stroke="#7DD3FC" stroke-width="1">
+    <path d="M0 90h640M0 180h640M0 270h640"/>
+    <path d="M110 0v360M220 0v360M330 0v360M440 0v360M550 0v360"/>
+  </g>
+  <g transform="translate(70 62)" filter="url(#shadow)">
+    <rect width="390" height="238" rx="18" fill="#0F172A" stroke="#334155"/>
+    <rect width="390" height="34" rx="18" fill="#1E293B"/>
+    <rect y="17" width="390" height="17" fill="#1E293B"/>
+    <circle cx="20" cy="17" r="4" fill="#F87171"/><circle cx="34" cy="17" r="4" fill="#FBBF24"/><circle cx="48" cy="17" r="4" fill="#4ADE80"/>
+    <rect x="72" y="10" width="140" height="14" rx="7" fill="#0F172A"/>
+    <g font-family="Consolas, Monaco, monospace" font-size="14">
+      <text x="24" y="68" fill="#64748B">01</text><text x="52" y="68" fill="#7DD3FC">&lt;section</text><text x="118" y="68" fill="#93C5FD">class</text><text x="166" y="68" fill="#FBBF24">="hero"</text><text x="232" y="68" fill="#7DD3FC">&gt;</text>
+      <text x="24" y="94" fill="#64748B">02</text><text x="72" y="94" fill="#F8FAFC">&lt;h1&gt;</text><text x="114" y="94" fill="#4ADE80">Belajar</text><text x="174" y="94" fill="#F8FAFC">&lt;/h1&gt;</text>
+      <text x="24" y="120" fill="#64748B">03</text><text x="72" y="120" fill="#F8FAFC">&lt;p&gt;</text><text x="104" y="120" fill="#4ADE80">Kode</text><text x="148" y="120" fill="#F472B6">pertamamu</text><text x="238" y="120" fill="#F8FAFC">&lt;/p&gt;</text>
+      <text x="24" y="146" fill="#64748B">04</text><text x="72" y="146" fill="#F8FAFC">&lt;button&gt;</text><text x="146" y="146" fill="#FBBF24">Mulai</text><text x="196" y="146" fill="#F8FAFC">&lt;/button&gt;</text>
+      <text x="24" y="172" fill="#64748B">05</text><text x="72" y="172" fill="#7DD3FC">&lt;/section&gt;</text>
+      <text x="24" y="198" fill="#64748B">06</text><text x="72" y="198" fill="#F472B6">const</text><text x="116" y="198" fill="#93C5FD">skill</text><text x="160" y="198" fill="#F8FAFC">=</text><text x="180" y="198" fill="#FBBF24">'masa depan'</text>
+    </g>
+  </g>
+  <g transform="translate(440 190)" filter="url(#shadow)">
+    <rect width="146" height="112" rx="18" fill="#fff"/>
+    <text x="73" y="68" text-anchor="middle" font-family="Consolas, Monaco, monospace" font-size="40" font-weight="700" fill="url(#accent)">&lt;/&gt;</text>
+  </g>
+  <g transform="translate(286 276)" filter="url(#shadow)">
+    <rect width="194" height="40" rx="20" fill="#fff"/>
+    <circle cx="24" cy="20" r="10" fill="#DCFCE7"/>
+    <path d="m19 20 3.5 3.5L29 17" fill="none" stroke="#16A34A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="44" y="12" width="86" height="7" rx="3.5" fill="#0F172A" opacity=".8"/>
+    <rect x="44" y="23" width="52" height="5" rx="2.5" fill="#94A3B8"/>
+  </g>
+</svg>

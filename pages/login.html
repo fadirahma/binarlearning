@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk — LKP Binar Komputer Tegal</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-base="../">
+  <div class="auth-page">
+    <aside class="auth-side">
+      <a class="auth-brand" href="../index.html">
+        <img src="../assets/images/logo.svg" alt="Logo Binar Komputer" width="44" height="44">
+        <span>Binar Komputer<small>LKP Tegal · LMS</small></span>
+      </a>
+      <div>
+        <h2>Selamat datang kembali di ruang belajar Anda</h2>
+        <p>Lanjutkan materi, kerjakan kuis, dan pantau progres belajar Anda dalam satu dashboard.</p>
+        <ul class="auth-side-points">
+          <li><span data-icon="check-circle" data-size="17"></span> Materi bacaan dan video pembelajaran yang dapat diakses kapan saja.</li>
+          <li><span data-icon="check-circle" data-size="17"></span> Kuis pilihan ganda dengan penilaian otomatis dan pembahasan.</li>
+          <li><span data-icon="check-circle" data-size="17"></span> Sertifikat kelulusan siap cetak setelah semua syarat terpenuhi.</li>
+        </ul>
+      </div>
+      <div class="auth-side-foot">Website demo — akun dan data tersimpan di LocalStorage browser Anda.</div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <a class="auth-back" href="../index.html"><span data-icon="arrow-left" data-size="15"></span> Kembali ke Beranda</a>
+        <h1>Masuk ke Akun</h1>
+        <p class="auth-sub">Pilih peran akun Anda, lalu masukkan email dan kata sandi.</p>
+
+        <div id="loginAlert" hidden></div>
+
+        <form id="loginForm" novalidate>
+          <div class="role-tabs" id="roleTabs" role="tablist" aria-label="Pilih peran akun">
+            <button type="button" class="role-tab active" data-role="student" role="tab" aria-selected="true"><span data-icon="graduation-cap" data-size="16"></span> Siswa</button>
+            <button type="button" class="role-tab" data-role="instructor" role="tab" aria-selected="false"><span data-icon="users" data-size="16"></span> Instruktur</button>
+            <button type="button" class="role-tab" data-role="admin" role="tab" aria-selected="false"><span data-icon="shield-check" data-size="16"></span> Admin</button>
+          </div>
+          <input type="hidden" name="role" id="loginRole" value="student">
+
+          <div class="form-group">
+            <label for="loginEmail">Alamat Email</label>
+            <input class="form-control" type="email" id="loginEmail" name="email" placeholder="nama@email.com" autocomplete="username" required>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Kata Sandi</label>
+            <div class="password-wrap">
+              <input class="form-control" type="password" id="loginPassword" name="password" placeholder="Minimal 6 karakter" autocomplete="current-password" minlength="6" required>
+              <button type="button" class="password-toggle" id="togglePassword" aria-label="Tampilkan kata sandi"><span data-icon="eye" data-size="18"></span></button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginSubmit"><span data-icon="log-out" data-size="18"></span> Masuk ke Dashboard</button>
+        </form>
+
+        <p class="auth-foot">Belum punya akun siswa? <a href="register.html">Daftar sekarang</a></p>
+
+        <div class="demo-accounts">
+          <h4>Akun Demo (klik untuk mengisi otomatis)</h4>
+          <button type="button" class="demo-account" data-email="rizky@siswa.binarkomputer.sch.id" data-password="siswa123" data-role="student">
+            <span><strong>Rizky Ramadhan</strong><small>rizky@siswa.binarkomputer.sch.id · siswa123</small></span>
+            <span class="badge badge-success">Siswa</span>
+          </button>
+          <button type="button" class="demo-account" data-email="andi@binarkomputer.sch.id" data-password="instruktur123" data-role="instructor">
+            <span><strong>Andi Prasetyo, S.Kom.</strong><small>andi@binarkomputer.sch.id · instruktur123</small></span>
+            <span class="badge badge-info">Instruktur</span>
+          </button>
+          <button type="button" class="demo-account" data-email="admin@binarkomputer.sch.id" data-password="admin123" data-role="admin">
+            <span><strong>Rina Kusuma, S.Kom.</strong><small>admin@binarkomputer.sch.id · admin123</small></span>
+            <span class="badge badge-primary">Admin</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/icons.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/login.js"></script>
+</body>
+</html>

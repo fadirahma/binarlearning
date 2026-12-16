@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Katalog Kursus — LKP Binar Komputer Tegal</title>
+  <meta name="description" content="Jelajahi katalog kursus komputer di LKP Binar Komputer Tegal: perkantoran, desain grafis, web, jaringan, dan digital marketing.">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-base="../">
+  <header class="site-header">
+    <div class="container">
+      <a class="site-brand" href="../index.html">
+        <img src="../assets/images/logo.svg" alt="Logo Binar Komputer" width="42" height="42">
+        <span>Binar Komputer<small>LKP Tegal</small></span>
+      </a>
+      <button type="button" class="icon-btn nav-toggle" data-nav-toggle aria-label="Buka menu navigasi" aria-expanded="false">
+        <span data-icon="menu" data-size="22"></span>
+      </button>
+      <nav class="nav-menu" id="navMenu" aria-label="Navigasi utama">
+        <a href="../index.html">Beranda</a>
+        <a href="../index.html#tentang">Tentang</a>
+        <a href="../index.html#kontak">Kontak</a>
+        <a href="courses.html" class="active">Katalog Kursus</a>
+        <div class="mobile-nav" id="mobileNavAuth"></div>
+      </nav>
+      <div class="nav-auth" id="navAuth"></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../index.html">Beranda</a>
+          <span data-icon="chevron-right" data-size="14"></span>
+          <span>Katalog Kursus</span>
+        </nav>
+        <h1>Katalog Kursus</h1>
+        <p>Temukan program yang sesuai dengan minat dan tujuan karier Anda. Gunakan pencarian atau filter kategori dan level untuk mempersempit pilihan.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:34px">
+      <div class="container">
+        <div class="catalog-toolbar">
+          <div class="catalog-search-row">
+            <div class="search-box">
+              <span data-icon="search" data-size="18"></span>
+              <input type="search" class="form-control" id="catalogSearch" placeholder="Cari nama kursus, kategori, atau instruktur..." aria-label="Cari kursus">
+            </div>
+            <button type="button" class="btn btn-ghost" id="resetCatalog"><span data-icon="refresh" data-size="16"></span> Reset Filter</button>
+          </div>
+          <div class="category-chips" id="categoryChips" role="group" aria-label="Filter kategori"></div>
+          <div class="catalog-filters" style="margin:14px 0 0">
+            <select class="form-control" id="catalogLevel" aria-label="Filter level">
+              <option value="all">Semua Level</option>
+              <option value="Pemula">Pemula</option>
+              <option value="Menengah">Menengah</option>
+            </select>
+            <select class="form-control" id="catalogSort" aria-label="Urutkan kursus">
+              <option value="popular">Paling Populer</option>
+              <option value="rating">Rating Tertinggi</option>
+              <option value="price-asc">Harga Terendah</option>
+              <option value="price-desc">Harga Tertinggi</option>
+              <option value="newest">Terbaru</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="result-count" id="resultCount"></p>
+        <div class="catalog-grid" id="catalogGrid"></div>
+        <div class="empty-state" id="catalogEmpty" hidden>
+          <span class="empty-icon"><span data-icon="search" data-size="30"></span></span>
+          <h3>Kursus tidak ditemukan</h3>
+          <p>Coba ubah kata kunci pencarian atau reset filter untuk melihat semua program kursus yang tersedia.</p>
+          <button type="button" class="btn btn-primary" onclick="document.getElementById('resetCatalog').click()"><span data-icon="refresh" data-size="16"></span> Reset Filter</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:0;padding-top:0">
+        <span>&copy; <span data-current-year>2026</span> LKP Binar Komputer Tegal. Semua hak dilindungi.</span>
+        <span><a href="../index.html">Beranda</a> · <a href="register.html">Pendaftaran</a> · <a href="login.html">Masuk</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/icons.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/courses.js"></script>
+  <script src="../js/chat.js"></script>
+</body>
+</html>
