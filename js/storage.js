@@ -387,43 +387,119 @@
     save(seed);
     return seed;
   }
+  
+    /* =========================================================
+     SINKRONISASI CLOUD (SUPABASE) & PENYIMPANAN LOKAL
+     ========================================================= */
+  async function syncFromCloud() {
+    if (!window.sb) return;
+    try {
+      const { data: stateRow } = await window.sb.from('lms_state').select('data').eq('id', 1).maybeSingle();
+      const { data: regRows } = await window.sb.from('registrations').select('*').order('created_at', { ascending: true });
+      const { data: profRows } = await window.sb.from('profiles').select('*');
+
+      const db = load();
+      let changed = false;
+
+      if (stateRow && stateRow.data) {
+        Object.assign(db, stateRow.data);
+        changed = true;
+      }
+      if (regRows && regRows.length > 0) {
+        db.registrations = regRows.map(function (r) {
+          return {
+            id: r.id, code: r.code, name: r.name, email: r.email, phone: r.phone,
+            courseId: r.course_id, schedulePreference: r.schedule_preference,
+            message: r.message, status: r.status, createdAt: r.created_at
+          };
+        });
+        changed = true;
+      }
+      if (profRows && profRows.length > 0) {
+        profRows.forEach(function (p) {
+          if (!db.users.some(function (u) { return u.email.toLowerCase() === p.email.toLowerCase(); })) {
+            db.users.push({
+              id: p.id, name: p.name, email: p.email, role: p.role,
+              phone: p.phone || '-', status: p.status || 'Aktif',
+              joinedAt: p.joined_at, title: p.title || 'Siswa', bio: p.bio || ''
+            });
+            changed = true;
+          }
+        });
+      }
+      if (changed) {
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+      }
+    } catch (err) {
+      console.warn('Gagal sinkronisasi dari Supabase:', err);
+    }
+  }
 
   function save(db) {
-    try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { console.warn('Penyimpanan lokal tidak tersedia:', e); }
+    try {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    } catch (e) {
+      console.warn('Penyimpanan lokal tidak tersedia:', e);
+    }
+
+    // Kirim perubahan ke Supabase secara background jika user login
+    if (window.sb) {
+      window.sb.auth.getSession().then(function (res) {
+        if (res.data && res.data.session) {
+          const payload = Object.assign({}, db);
+          delete payload.users; // Password tidak disimpan di JSON state
+          window.sb.from('lms_state').upsert({ id: 1, data: payload, updated_at: new Date().toISOString() }).then();
+        }
+      });
+    }
     return db;
   }
 
   function reset() {
-    const seed = buildSeed();
-    save(seed);
-    return seed;
+    const fresh = seed();
+    save(fresh);
+    return fresh;
   }
 
-  function uid(prefix) {
-    return (prefix || 'id') + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  }
-
-  function session() {
+  function getSession() {
     try {
       const raw = localStorage.getItem(SESSION_KEY);
       return raw ? JSON.parse(raw) : null;
-    } catch (e) { return null; }
+    } catch (e) {
+      return null;
+    }
   }
-  function saveSession(s) {
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) { /* abaikan */ }
+
+  function saveSession(session) {
+    try {
+      if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      else localStorage.removeItem(SESSION_KEY);
+    } catch (e) {
+      console.warn('Session tidak tersimpan:', e);
+    }
   }
-  function clearSession() {
-    try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* abaikan */ }
+
+  function uid(prefix) {
+    return (prefix || 'id') + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+  }
+
+  // Jalankan tarik data otomatis saat halaman dibuka
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncFromCloud);
+  } else {
+    syncFromCloud();
   }
 
   window.DB = {
     KEY: DB_KEY,
+    SESSION_KEY: SESSION_KEY,
     load: load,
     save: save,
     reset: reset,
-    uid: uid,
-    session: session,
+    seed: seed,
+    getSession: getSession,
     saveSession: saveSession,
-    clearSession: clearSession
+    uid: uid,
+    syncFromCloud: syncFromCloud
   };
 })();

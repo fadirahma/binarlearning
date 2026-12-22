@@ -1,75 +1,98 @@
-/* Halaman pendaftaran siswa baru */
+/* Halaman Pendaftaran Calon Siswa */
 (function () {
   'use strict';
 
-  function init() {
-    const form = document.getElementById('registerForm');
-    if (!form) return;
+  function nextCode(db) {
+    const num = (db.registrations ? db.registrations.length : 0) + 1;
+    const year = new Date().getFullYear();
+    return 'REG-' + year + '-' + String(num).padStart(3, '0');
+  }
 
-    const courseSelect = document.getElementById('regCourse');
-    const alertBox = document.getElementById('registerAlert');
-    const card = document.getElementById('registerCard');
-    const submitBtn = document.getElementById('registerSubmit');
-
-    function showAlert(kind, text) {
-      if (!alertBox) return;
-      const icon = kind === 'error' ? 'alert-circle' : kind === 'success' ? 'check-circle' : 'info';
-      alertBox.hidden = false;
-      alertBox.innerHTML = '<div class="alert alert-' + kind + '">' + App.icon(icon, 17) + '<span>' + App.esc(text) + '</span></div>';
-    }
-    function clearAlert() { if (alertBox) { alertBox.hidden = true; alertBox.innerHTML = ''; } }
-
+  document.addEventListener('DOMContentLoaded', function () {
     const db = DB.load();
-    const active = db.courses.filter(function (c) { return c.status === 'Aktif'; });
-    if (courseSelect) {
-      courseSelect.innerHTML = '<option value="">— Pilih program kursus —</option>' + active.map(function (c) {
-        return '<option value="' + App.esc(c.id) + '">' + App.esc(c.title) + ' · ' + App.rupiah(c.price) + '</option>';
+    const courseSelect = document.getElementById('regCourse');
+    const summaryEl = document.getElementById('selectedCourseSummary');
+    const form = document.getElementById('registerForm');
+    const errorEl = document.getElementById('regError');
+    const successEl = document.getElementById('regSuccess');
+    const params = App.getParams();
+
+    const activeCourses = db.courses.filter(function (c) { return c.status === 'Aktif'; });
+    courseSelect.innerHTML = '<option value="">-- Pilih Program Kursus --</option>' +
+      activeCourses.map(function (c) {
+        return '<option value="' + c.id + '">' + App.escapeHtml(c.title) + ' (' + App.escapeHtml(c.level) + ' · ' + App.formatRupiah(c.price) + ')</option>';
       }).join('');
-      const pre = new URLSearchParams(window.location.search).get('course');
-      if (pre && active.some(function (c) { return c.id === pre; })) courseSelect.value = pre;
+
+    function updateCourseSummary() {
+      const id = courseSelect.value;
+      const c = db.courses.find(function (item) { return item.id === id; });
+      if (!c) {
+        summaryEl.style.display = 'none';
+        return;
+      }
+      summaryEl.style.display = 'block';
+      summaryEl.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">' +
+          '<div>' +
+            '<div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--primary-700);font-weight:700">' + App.escapeHtml(c.category) + ' · ' + App.escapeHtml(c.level) + '</div>' +
+            '<div style="font-weight:700;color:var(--slate-900);margin-top:2px">' + App.escapeHtml(c.title) + '</div>' +
+            '<div style="font-size:0.8125rem;color:var(--slate-600);margin-top:4px">' + App.escapeHtml(c.duration) + ' · ' + App.escapeHtml(c.schedule) + '</div>' +
+          '</div>' +
+          '<div style="font-weight:800;color:var(--primary-700);font-size:1.05rem">' + App.formatRupiah(c.price) + '</div>' +
+        '</div>';
     }
 
-    function nextCode(fresh) {
-      const year = new Date().getFullYear();
-      let max = 0;
-      fresh.registrations.forEach(function (r) {
-        const m = /^REG-\d{4}-(\d+)$/.exec(String(r.code || ''));
-        if (m) max = Math.max(max, parseInt(m[1], 10));
-      });
-      return 'REG-' + year + '-' + String(max + 1).padStart(3, '0');
+    if (params.course) {
+      courseSelect.value = params.course;
     }
+    updateCourseSummary();
+    courseSelect.addEventListener('change', updateCourseSummary);
 
-    form.addEventListener('submit', function (e) {
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
-      clearAlert();
+      errorEl.style.display = 'none';
+
       const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
       const phone = document.getElementById('regPhone').value.trim();
-      const email = document.getElementById('regEmail').value.trim().toLowerCase();
       const courseId = courseSelect.value;
       const schedulePreference = document.getElementById('regSchedule').value;
       const message = document.getElementById('regMessage').value.trim();
+      const agree = document.getElementById('regAgree').checked;
 
-      if (name.length < 3) { showAlert('error', 'Nama lengkap minimal 3 karakter.'); document.getElementById('regName').focus(); return; }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('error', 'Format email belum benar. Contoh: nama@email.com.'); document.getElementById('regEmail').focus(); return; }
-      if (phone.replace(/\D/g, '').length < 8) { showAlert('error', 'Nomor WhatsApp/telepon minimal 8 digit angka.'); document.getElementById('regPhone').focus(); return; }
-      const chosen = active.find(function (c) { return c.id === courseId; });
-      if (!chosen) { showAlert('error', 'Pilih program kursus yang ingin Anda ikuti.'); courseSelect.focus(); return; }
+      if (name.length < 3) {
+        errorEl.textContent = 'Nama lengkap minimal 3 karakter.';
+        errorEl.style.display = 'block';
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errorEl.textContent = 'Format email tidak valid.';
+        errorEl.style.display = 'block';
+        return;
+      }
+      if (phone.replace(/\D/g, '').length < 9) {
+        errorEl.textContent = 'Nomor WhatsApp/HP minimal 9 digit angka.';
+        errorEl.style.display = 'block';
+        return;
+      }
+      if (!courseId) {
+        errorEl.textContent = 'Silakan pilih program kursus yang diminati.';
+        errorEl.style.display = 'block';
+        return;
+      }
+      if (!agree) {
+        errorEl.textContent = 'Harap centang persetujuan data pendaftaran terlebih dahulu.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = App.icon('refresh', 17) + ' Mengirim...';
+      }
 
       const fresh = DB.load();
-      const duplicate = fresh.registrations.find(function (r) {
-        return String(r.email || '').toLowerCase() === email && r.status !== 'Ditolak';
-      });
-      if (duplicate) {
-        showAlert('error', 'Email ini sudah terdaftar dengan kode ' + duplicate.code + ' (status: ' + duplicate.status + '). Hubungi admin bila perlu bantuan.');
-        return;
-      }
-      const userExists = fresh.users.some(function (u) { return String(u.email || '').toLowerCase() === email; });
-      if (userExists) {
-        showAlert('error', 'Email ini sudah memiliki akun. Silakan masuk melalui halaman login.');
-        return;
-      }
-
-      if (submitBtn) { submitBtn.disabled = true; submitBtn.innerHTML = App.icon('refresh', 17) + ' Mengirim...'; }
       const record = {
         id: DB.uid('reg'),
         code: nextCode(fresh),
@@ -82,35 +105,61 @@
         status: 'Baru',
         createdAt: new Date().toISOString()
       };
+
+      // Kirim ke Supabase jika terkoneksi
+      if (window.sb) {
+        const { error: sbError } = await window.sb.from('registrations').insert([{
+          id: record.id,
+          code: record.code,
+          name: record.name,
+          email: record.email,
+          phone: record.phone,
+          course_id: record.courseId,
+          schedule_preference: record.schedulePreference,
+          message: record.message,
+          status: record.status
+        }]);
+
+        if (sbError) {
+          console.error('Supabase insert error:', sbError.message);
+          errorEl.textContent = 'Gagal mengirim pendaftaran ke server: ' + sbError.message;
+          errorEl.style.display = 'block';
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = App.icon('send', 17) + ' Kirim Pendaftaran';
+          }
+          return;
+        }
+      }
+
       fresh.registrations.push(record);
       DB.save(fresh);
 
-      if (card) {
-        card.innerHTML =
-          '<div class="celebrate">' +
-            '<span class="celebrate-icon">' + App.icon('check-circle', 36) + '</span>' +
-            '<h1>Pendaftaran Terkirim</h1>' +
-            '<p>Terima kasih, <strong>' + App.esc(name) + '</strong>. Data Anda sudah kami terima dan akan ditindaklanjuti admin.</p>' +
+      const course = fresh.courses.find(function (c) { return c.id === courseId; });
+      form.style.display = 'none';
+      successEl.style.display = 'block';
+      successEl.innerHTML =
+        '<div class="alert alert-success" style="align-items:flex-start">' +
+          App.icon('checkCircle', 22) +
+          '<div>' +
+            '<strong style="display:block;font-size:1rem;margin-bottom:4px">Pendaftaran Berhasil Dikirim!</strong>' +
+            '<span>Terima kasih <strong>' + App.escapeHtml(name) + '</strong>. Kode pendaftaran Anda adalah <strong>' + App.escapeHtml(record.code) + '</strong> untuk program <strong>' + App.escapeHtml(course ? course.title : '') + '</strong>.</span>' +
           '</div>' +
-          '<dl class="detail-list" style="margin-top:18px">' +
-            '<div><dt>Kode Pendaftaran</dt><dd>' + App.esc(record.code) + '</dd></div>' +
-            '<div><dt>Program Kursus</dt><dd>' + App.esc(chosen.title) + '</dd></div>' +
-            '<div><dt>Biaya Program</dt><dd>' + App.esc(App.rupiah(chosen.price)) + '</dd></div>' +
-            '<div><dt>Jadwal Kelas</dt><dd>' + App.esc(chosen.scheduleDay || '-') + ', ' + App.esc(chosen.scheduleTime || '-') + '</dd></div>' +
-            '<div><dt>Status</dt><dd>' + App.badge('Baru', 'info') + '</dd></div>' +
-          '</dl>' +
-          '<div class="info-box" style="margin-top:16px">' + App.icon('info', 17) + '<span>Simpan kode pendaftaran Anda. Admin akan menghubungi nomor WhatsApp <strong>' + App.esc(phone) + '</strong> untuk verifikasi dan pembuatan akun siswa.</span></div>' +
-          '<div style="display:grid;gap:10px;margin-top:18px">' +
-            '<a class="btn btn-primary btn-block" href="../index.html">' + App.icon('arrow-left', 16) + ' Kembali ke Beranda</a>' +
-            '<a class="btn btn-ghost btn-block" href="courses.html">Lihat Katalog Kursus Lainnya</a>' +
+        '</div>' +
+        '<div class="card" style="margin-top:16px">' +
+          '<div class="card-body">' +
+            '<h3 style="font-size:0.95rem;margin-bottom:8px">Langkah Selanjutnya</h3>' +
+            '<ol style="padding-left:18px;font-size:0.875rem;color:var(--slate-600);display:flex;flex-direction:column;gap:6px">' +
+              '<li>Tim Admin LKP Binar Komputer akan menghubungi Anda melalui WhatsApp (<strong>' + App.escapeHtml(phone) + '</strong>) untuk konfirmasi jadwal dan pembayaran.</li>' +
+              '<li>Setelah terverifikasi, Admin akan membuatkan akun siswa Anda untuk login ke dashboard pembelajaran.</li>' +
+              '<li>Sambil menunggu, Anda dapat mencoba simulasi akun siswa menggunakan fitur Akun Demo di halaman Login.</li>' +
+            '</ol>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">' +
+              '<a href="login.html" class="btn btn-primary">Ke Halaman Login</a>' +
+              '<a href="../index.html" class="btn btn-outline">Kembali ke Beranda</a>' +
+            '</div>' +
           '</div>' +
-          '<p class="auth-foot">Sudah mendapat akun? <a href="login.html">Masuk di sini</a></p>';
-        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-      App.toast('Pendaftaran berhasil dikirim dengan kode ' + record.code + '.', 'success', 'Terima kasih!');
+        '</div>';
     });
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  });
 })();
